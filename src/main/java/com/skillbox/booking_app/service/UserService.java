@@ -26,14 +26,14 @@ import java.util.UUID;
 @Slf4j
 public class UserService {
 
-    private final UserRepository userRepository;
+    private final UserRepository repository;
     private final PasswordEncoder encoder;
 
     @Transactional
     public UserInfoDto addUser(String email,
                                String password,
                                Role role) {
-        if (userRepository.existsByEmail(email)) {
+        if (repository.existsByEmail(email)) {
             throw new UserNotFoundException(email);
         }
         LocalDateTime now = LocalDateTime.now();
@@ -46,7 +46,7 @@ public class UserService {
         newUser.setRole(role);
         newUser.setNotification(notification);
         newUser.setDateCreated(now);
-        User userSaved = userRepository.save(newUser);
+        User userSaved = repository.save(newUser);
         log.info("User created with email: {}",
                 email);
 
@@ -55,7 +55,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserInfoDto findUserById(UUID id) {
-        Optional<User> user = userRepository.findById(id);
+        Optional<User> user = repository.findById(id);
         if (user.isEmpty()) {
             throw new UserNotFoundException(id);
         }
@@ -66,7 +66,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<UserSummaryDto> getAllUsers() {
-        List<User> users = userRepository.findAll();
+        List<User> users = repository.findAll();
         List<UserSummaryDto> result = users.stream()
                 .map(UserMapper.INSTANCE::toSummaryDto)
                 .toList();
@@ -77,7 +77,7 @@ public class UserService {
     @Transactional
     public UserInfoDto updateUser(UUID id,
                                   UpdateUserRequest request) {
-        User user = userRepository.findById(id)
+        User user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
         LocalDateTime now = LocalDateTime.now();
         user.setEmail(request.email());
@@ -92,16 +92,16 @@ public class UserService {
         user.setDateUpdated(now);
         log.info("User successfully updated by ID: {}",
                 id);
-        userRepository.save(user);
+        repository.save(user);
         return UserMapper.INSTANCE.toInfoDto(user);
     }
 
     @Transactional
     public void deleteUser(UUID id) {
-        User user = userRepository.findById(id)
+        User user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
         log.info("User successfully deleted by ID: {}",
                 id);
-        userRepository.delete(user);
+        repository.delete(user);
     }
 }
