@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
+
 
 @Entity
 @Getter
@@ -18,16 +18,19 @@ import java.util.UUID;
 public class Booking {
 
     @Id
-    @Column(name = "id", updatable = false, nullable = false)
-    private UUID id = UUID.randomUUID();
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "status", nullable = false)
-    @Enumerated(EnumType.STRING)
-    private BookingStatus status = BookingStatus.PENDING;
+    @Column(name = "confirmed")
+    private boolean confirmed = false;
+
+    @Column(name = "ticket_count")
+    private int ticketCount = 1;
 
     @ManyToOne
     @JoinColumn(name = "event_id", nullable = false)

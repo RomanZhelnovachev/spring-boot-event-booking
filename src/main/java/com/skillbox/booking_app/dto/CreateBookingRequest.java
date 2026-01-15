@@ -1,6 +1,5 @@
 package com.skillbox.booking_app.dto;
 
-import java.util.UUID;
 
-public record CreateBookingRequest(UUID eventId) {
+public record CreateBookingRequest(Long eventId, int ticketCount) {
 }

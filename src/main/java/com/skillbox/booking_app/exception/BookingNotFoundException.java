@@ -1,9 +1,8 @@
 package com.skillbox.booking_app.exception;
 
-import java.util.UUID;
 
 public class BookingNotFoundException extends RuntimeException {
-    public BookingNotFoundException(UUID bookingId) {
+    public BookingNotFoundException(Long bookingId) {
         super("Booking not found with ID: " + bookingId);
     }
 }

@@ -1,5 +1,6 @@
 package com.skillbox.booking_app.service;
 
+import com.skillbox.booking_app.dto.RegisterRequest;
 import com.skillbox.booking_app.dto.UpdateUserRequest;
 import com.skillbox.booking_app.dto.UserInfoDto;
 import com.skillbox.booking_app.dto.UserSummaryDto;
@@ -7,6 +8,7 @@ import com.skillbox.booking_app.entity.Notification;
 import com.skillbox.booking_app.entity.NotificationStatus;
 import com.skillbox.booking_app.entity.Role;
 import com.skillbox.booking_app.entity.User;
+import com.skillbox.booking_app.exception.UserAlreadyExistsException;
 import com.skillbox.booking_app.exception.UserNotFoundException;
 import com.skillbox.booking_app.mapper.UserMapper;
 import com.skillbox.booking_app.repository.UserRepository;
@@ -19,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
+
 
 @Service
 @RequiredArgsConstructor
@@ -30,11 +32,10 @@ public class UserService {
     private final PasswordEncoder encoder;
 
     @Transactional
-    public UserInfoDto addUser(String email,
-                               String password,
-                               Role role) {
+    public void register(RegisterRequest request) {
+        String email = request.email();
         if (repository.existsByEmail(email)) {
-            throw new UserNotFoundException(email);
+            throw new UserAlreadyExistsException(email);
         }
         LocalDateTime now = LocalDateTime.now();
         Notification notification = new Notification();
@@ -42,19 +43,16 @@ public class UserService {
         notification.setDateCreated(now);
         User newUser = new User();
         newUser.setEmail(email);
-        newUser.setPassword(encoder.encode(password));
-        newUser.setRole(role);
+        newUser.setPassword(encoder.encode(request.password()));
+        newUser.setRole(Role.USER);
         newUser.setNotification(notification);
         newUser.setDateCreated(now);
-        User userSaved = repository.save(newUser);
-        log.info("User created with email: {}",
-                email);
-
-        return UserMapper.INSTANCE.toInfoDto(userSaved);
+        log.info("User successfully registered");
+        repository.save(newUser);
     }
 
     @Transactional(readOnly = true)
-    public UserInfoDto findUserById(UUID id) {
+    public UserInfoDto findUserById(Long id) {
         Optional<User> user = repository.findById(id);
         if (user.isEmpty()) {
             throw new UserNotFoundException(id);
@@ -75,7 +73,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserInfoDto updateUser(UUID id,
+    public UserInfoDto updateUser(Long id,
                                   UpdateUserRequest request) {
         User user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
@@ -84,7 +82,6 @@ public class UserService {
         Notification notification = user.getNotification();
         if (notification == null) {
             notification = new Notification();
-            notification.setId(UUID.randomUUID());
             notification.setDateCreated(now);
             user.setNotification(notification);
         }
@@ -97,7 +94,7 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteUser(UUID id) {
+    public void deleteUser(Long id) {
         User user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
         log.info("User successfully deleted by ID: {}",

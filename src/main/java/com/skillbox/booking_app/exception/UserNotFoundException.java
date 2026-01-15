@@ -1,10 +1,9 @@
 package com.skillbox.booking_app.exception;
 
-import java.util.UUID;
 
 public class UserNotFoundException extends RuntimeException {
 
-    public UserNotFoundException(UUID id) {
+    public UserNotFoundException(Long id) {
         super("User not found with ID: " + id);
     }
 
