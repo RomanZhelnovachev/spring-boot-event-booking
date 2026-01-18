@@ -1,7 +1,14 @@
 package com.skillbox.booking_app.dto;
 
 import com.skillbox.booking_app.entity.Role;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 
-public record UserSummaryDto(Long id, String email, Role role) {
+public record UserSummaryDto(
+        @NotNull Long id,
+        @NotBlank @Email String email,
+        @Valid @NotNull Role role) {
 }

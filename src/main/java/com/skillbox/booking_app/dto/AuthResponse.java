@@ -1,4 +1,8 @@
 package com.skillbox.booking_app.dto;
 
-public record AuthResponse(String token, String role) {
+import jakarta.validation.constraints.NotBlank;
+
+public record AuthResponse(
+        @NotBlank String token,
+        @NotBlank String role) {
 }

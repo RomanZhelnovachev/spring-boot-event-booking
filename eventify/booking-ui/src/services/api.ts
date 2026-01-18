@@ -22,7 +22,7 @@ class ApiService {
   private useMocks: boolean;
 
   constructor() {
-    this.baseURL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+    this.baseURL = 'http://localhost:8080';
     this.useMocks = process.env.REACT_APP_USE_MOCKS === 'true' || !process.env.REACT_APP_API_URL;
     
     if (this.useMocks) {
@@ -41,7 +41,7 @@ class ApiService {
     this.api.interceptors.request.use(
       (config: any) => {
         const token = localStorage.getItem('token');
-        if (token) {
+        if (token && token !== 'null' && token !== 'undefined' && token.trim() !== '') {
           config.headers.Authorization = `Bearer ${token}`;
         }
         return config;

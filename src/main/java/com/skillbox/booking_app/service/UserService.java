@@ -40,12 +40,16 @@ public class UserService {
         LocalDateTime now = LocalDateTime.now();
         Notification notification = new Notification();
         notification.setStatus(NotificationStatus.ON);
+        notification.setNotifyNewEvents(true);
+        notification.setNotifyUpcoming(true);
+        notification.setNotifyBeforeHours(24);
         notification.setDateCreated(now);
         User newUser = new User();
         newUser.setEmail(email);
         newUser.setPassword(encoder.encode(request.password()));
         newUser.setRole(Role.USER);
         newUser.setNotification(notification);
+        notification.setUser(newUser);
         newUser.setDateCreated(now);
         log.info("User successfully registered");
         repository.save(newUser);

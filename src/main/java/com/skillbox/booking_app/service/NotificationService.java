@@ -1,13 +1,10 @@
 package com.skillbox.booking_app.service;
 
 import com.skillbox.booking_app.dto.NotificationDto;
-import com.skillbox.booking_app.dto.TelegramLinkRequest;
 import com.skillbox.booking_app.dto.UpdateNotificationRequest;
 import com.skillbox.booking_app.entity.Notification;
-import com.skillbox.booking_app.entity.NotificationStatus;
 import com.skillbox.booking_app.entity.User;
 import com.skillbox.booking_app.exception.UserNotFoundException;
-import com.skillbox.booking_app.mapper.NotificationMapper;
 import com.skillbox.booking_app.repository.NotificationRepository;
 import com.skillbox.booking_app.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -26,43 +24,83 @@ public class NotificationService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-public NotificationDto findNotification(Long userId){
-        Notification notification = getNotificationByUserId(userId);
-        log.info("Find notification by userID: {}", userId);
-        return NotificationMapper.INSTANCE.toNotificationDto(notification);
+    public NotificationDto getNotification(Long userId) {
+        Notification notification = getOrCreateNotification(userId);
+        log.info("Notification settings for the user have been received: {}",
+                userId);
+        return new NotificationDto(
+                notification.isNotifyNewEvents(),
+                notification.isNotifyUpcoming(),
+                notification.getNotifyBeforeHours()
+        );
     }
 
     @Transactional
-    public NotificationDto updateNotification(Long userId, UpdateNotificationRequest request){
-        Notification notification = getNotificationByUserId(userId);
-        notification.setStatus(request.status());
+    public void updateNotification(Long userId,
+                                   UpdateNotificationRequest request) {
+        Notification notification = getOrCreateNotification(userId);
+        notification.setNotifyNewEvents(request.notifyNewEvents());
+        notification.setNotifyUpcoming(request.notifyUpcoming());
+        notification.setNotifyBeforeHours(request.notifyBeforeHours());
         notification.setDateUpdated(LocalDateTime.now());
-        log.info("Update notification by userID: {}", userId);
         repository.save(notification);
-        return NotificationMapper.INSTANCE.toNotificationDto(notification);
+        log.info("User notification settings have been updated: {}",
+                userId);
     }
 
     @Transactional
-    public void resetNotificationToDefault(Long userId) {
-        Notification notification = getNotificationByUserId(userId);
-        notification.setStatus(NotificationStatus.ON);
+    public void resetNotification(Long userId) {
+        Notification notification = getOrCreateNotification(userId);
+        notification.setNotifyNewEvents(true);
+        notification.setNotifyUpcoming(true);
+        notification.setNotifyBeforeHours(24);
         notification.setDateUpdated(LocalDateTime.now());
-        log.info("Reset notification by userID: {}", userId);
         repository.save(notification);
+        log.info("Notification settings for the user have been reset: {}",
+                userId);
     }
 
     @Transactional
-    public void linkTelegram(Long userId, TelegramLinkRequest request) {
+    public String generateTelegramLinkCode(Long userId) {
+        String code = UUID.randomUUID()
+                .toString()
+                .substring(0,
+                        8)
+                .toUpperCase();
+        log.info("A Telegram binding code has been generated for the user: {}",
+                userId);
+        return code;
+    }
+
+
+    @Transactional
+    public void linkTelegramChat(Long userId,
+                                 Long chatId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
-        user.setChatId(request.chatId());
-        log.info("Link Telegram to user with ID: {}", userId);
+        user.setChatId(chatId);
         userRepository.save(user);
+        log.info("Telegram chatId {} is linked to the user: {}",
+                chatId,
+                userId);
     }
 
-    private Notification getNotificationByUserId(Long userId){
+    private Notification getOrCreateNotification(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
+        if (user.getNotification() == null) {
+            Notification notification = new Notification();
+            notification.setUser(user);
+            notification.setNotifyNewEvents(true);
+            notification.setNotifyUpcoming(true);
+            notification.setNotifyBeforeHours(24);
+            notification.setDateCreated(LocalDateTime.now());
+            notification.setDateUpdated(LocalDateTime.now());
+            user.setNotification(notification);
+            userRepository.save(user);
+            log.info("Default notification settings have been created for the user: {}",
+                    userId);
+        }
         return user.getNotification();
     }
 }

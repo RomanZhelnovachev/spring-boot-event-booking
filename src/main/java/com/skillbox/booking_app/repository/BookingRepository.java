@@ -9,7 +9,10 @@ import java.util.List;
 
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
-    boolean existsByUserIdAndEventId(Long userId, Long eventId);
+    boolean existsByUserIdAndEventId(Long userId,
+                                     Long eventId);
+
     List<Booking> findByUserId(Long userId);
+
     Page<Booking> findAll(Pageable pageable);
 }

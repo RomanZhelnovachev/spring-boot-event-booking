@@ -1,6 +1,9 @@
 package com.skillbox.booking_app.service;
 
-import com.skillbox.booking_app.dto.*;
+import com.skillbox.booking_app.dto.CreateEventRequest;
+import com.skillbox.booking_app.dto.EventDto;
+import com.skillbox.booking_app.dto.PageableEventResponse;
+import com.skillbox.booking_app.dto.UpdateEventRequest;
 import com.skillbox.booking_app.entity.Event;
 import com.skillbox.booking_app.entity.Location;
 import com.skillbox.booking_app.exception.EventNotFoundException;
@@ -30,10 +33,11 @@ public class EventService {
     private final BookingRepository bookingRepository;
 
     @Transactional
-    public EventDto createEvent(CreateEventRequest request){
+    public EventDto createEvent(CreateEventRequest request) {
         Event event = new Event();
         Long locationId = request.locationId();
-        Location location = locationRepository.findById(locationId).orElseThrow(() -> new LocationNotFoundException(locationId));
+        Location location = locationRepository.findById(locationId)
+                .orElseThrow(() -> new LocationNotFoundException(locationId));
         event.setTitle(request.title());
         event.setDescription(request.description());
         event.setLocation(location);
@@ -49,17 +53,19 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public EventDto findEventById(Long eventId){
-        Event event = eventRepository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
+    public EventDto findEventById(Long eventId) {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new EventNotFoundException(eventId));
         log.info("Event found with ID: {}",
                 eventId);
         return EventMapper.INSTANCE.toEventDto(event);
     }
 
     @Transactional(readOnly = true)
-    public PageableEventResponse getAllEvents(Pageable pageable){
+    public PageableEventResponse getAllEvents(Pageable pageable) {
         Page<Event> page = eventRepository.findAll(pageable);
-        List<EventDto> content = page.getContent().stream()
+        List<EventDto> content = page.getContent()
+                .stream()
                 .map(EventMapper.INSTANCE::toEventDto)
                 .toList();
 
@@ -75,27 +81,32 @@ public class EventService {
     }
 
     @Transactional
-    public EventDto updateEvent(Long eventId, UpdateEventRequest request){
-Event event = eventRepository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
-event.setTitle(request.title());
-event.setDescription(request.description());
-LocalDateTime eventTime = request.dateEvent();
-if(eventTime.isBefore(LocalDateTime.now())){
-    throw new IllegalArgumentException("Event date cannot be in the past");
-}
-event.setDateEvent(eventTime);
-event.setPrice(request.price());
-event.setDateUpdated(LocalDateTime.now());
-log.info("Event with ID: {} successfully updated", eventId);
-eventRepository.save(event);
+    public EventDto updateEvent(Long eventId,
+                                UpdateEventRequest request) {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new EventNotFoundException(eventId));
+        event.setTitle(request.title());
+        event.setDescription(request.description());
+        LocalDateTime eventTime = request.dateEvent();
+        if (eventTime.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Event date cannot be in the past");
+        }
+        event.setDateEvent(eventTime);
+        event.setPrice(request.price());
+        event.setDateUpdated(LocalDateTime.now());
+        log.info("Event with ID: {} successfully updated",
+                eventId);
+        eventRepository.save(event);
 
-return EventMapper.INSTANCE.toEventDto(event);
+        return EventMapper.INSTANCE.toEventDto(event);
     }
 
     @Transactional
-    public void deleteEvent(Long eventId){
-Event event = eventRepository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
-log.info("Event with ID: {} successfully deleted", eventId);
-eventRepository.delete(event);
+    public void deleteEvent(Long eventId) {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new EventNotFoundException(eventId));
+        log.info("Event with ID: {} successfully deleted",
+                eventId);
+        eventRepository.delete(event);
     }
 }

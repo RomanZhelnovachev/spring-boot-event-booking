@@ -13,7 +13,9 @@ public interface BookingMapper {
     BookingMapper INSTANCE = Mappers.getMapper(BookingMapper.class);
 
     default UserSummaryDto toUserSummaryDto(User user) {
-        return new UserSummaryDto(user.getId(), user.getEmail(), user.getRole());
+        return new UserSummaryDto(user.getId(),
+                user.getEmail(),
+                user.getRole());
     }
 
     @Mapping(target = "user", source = "user")

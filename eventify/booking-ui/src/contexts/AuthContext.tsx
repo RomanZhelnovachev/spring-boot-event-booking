@@ -49,7 +49,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string) => {
     try {
       const response: AuthResponse = await apiService.login({ email, password });
-      
+      if (!response.token || typeof response.token !== 'string' || response.token.trim() === '') {
+            throw new Error('Invalid token received from server');
+          }
       const userData: User = {
         id: 0, // Backend doesn't return user ID in auth response
         email,
@@ -70,7 +72,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const register = async (email: string, password: string) => {
     try {
       const response: AuthResponse = await apiService.register({ email, password });
-      
+      if (!response.token || typeof response.token !== 'string' || response.token.trim() === '') {
+            throw new Error('Invalid token received from server');
+          }
       const userData: User = {
         id: 0, // Backend doesn't return user ID in auth response
         email,

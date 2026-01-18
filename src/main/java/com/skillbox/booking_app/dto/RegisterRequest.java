@@ -1,7 +1,11 @@
 package com.skillbox.booking_app.dto;
 
-public record RegisterRequest( String email,
-                               String password,
-                               String firstName,
-                               String lastName) {
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record RegisterRequest(@NotBlank @Email String email,
+                              @NotBlank @Size(min = 6) String password,
+                              @NotBlank String firstName,
+                              @NotBlank String lastName) {
 }

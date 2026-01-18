@@ -79,7 +79,8 @@ public class BookingService {
     @Transactional(readOnly = true)
     public PageableBookingResponse getAllBookings(Pageable pageable) {
         Page<Booking> page = bookingRepository.findAll(pageable);
-        List<BookingDto> content = page.getContent().stream()
+        List<BookingDto> content = page.getContent()
+                .stream()
                 .map(BookingMapper.INSTANCE::toBookingDto)
                 .toList();
 

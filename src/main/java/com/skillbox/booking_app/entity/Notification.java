@@ -1,7 +1,6 @@
 package com.skillbox.booking_app.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -25,7 +24,17 @@ public class Notification {
     @Enumerated(EnumType.STRING)
     private NotificationStatus status = NotificationStatus.ON;
 
-    @OneToOne(mappedBy = "notification")
+    @Column(name = "notify_new_events", nullable = false)
+    private boolean notifyNewEvents = true;
+
+    @Column(name = "notify_upcoming", nullable = false)
+    private boolean notifyUpcoming = true;
+
+    @Column(name = "notify_before_hours", nullable = false)
+    private Integer notifyBeforeHours = 24;
+
+    @OneToOne
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
     @Column(name = "created_at", nullable = false)
@@ -33,4 +42,15 @@ public class Notification {
 
     @Column(name = "updated_at")
     private LocalDateTime dateUpdated;
+
+    @PrePersist
+    protected void onCreate() {
+        dateCreated = LocalDateTime.now();
+        dateUpdated = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        dateUpdated = LocalDateTime.now();
+    }
 }
